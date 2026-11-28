@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Christmas Tree · v17.6</title>
+<style>
+  :root{
+    --night-1:#0b1026;
+    --night-2:#1b2350;
+    --snow:#eaf2ff;
+    --pine-1:#1f7a4d;
+    --pine-2:#155c39;
+    --gold:#ffd76a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:linear-gradient(180deg,var(--night-1) 0%,var(--night-2) 70%,#2a2150 100%);
+    color:var(--snow);
+    overflow:hidden;
+    position:relative;
+  }
+  /* 远景静态星点 */
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
+  .stars i{
+    position:absolute;width:2px;height:2px;border-radius:50%;
+    background:#fff;opacity:.7;animation:twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.9}}
+
+  #snow{position:fixed;inset:0;z-index:1;pointer-events:none;}
+
+  .scene{
+    position:relative;z-index:2;
+    height:100%;display:flex;flex-direction:column;
+    align-items:center;justify-content:flex-end;
+    padding-bottom:4vh;
+  }
+
+  .title{
+    text-align:center;margin-bottom:2vh;letter-spacing:.15em;
+  }
+  .title h1{
+    font-size:clamp(1.6rem,5vw,2.8rem);font-weight:700;
+    background:linear-gradient(90deg,#ffd76a,#ff8fa3,#9be7ff,#ffd76a);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 24px rgba(255,215,106,.25);
+  }
+  .title p{margin-top:.5rem;font-size:clamp(.8rem,2.4vw,1rem);opacity:.75;}
+
+  .tree-wrap{position:relative;width:min(78vw,340px);height:min(58vh,430px);}
+
+  /* 树顶星星 */
+  .star-top{
+    position:absolute;top:-6%;left:50%;transform:translateX(-50%);
+    width:38px;height:38px;z-index:6;
+  }
+  .star-top svg{width:100%;height:100%;filter:drop-shadow(0 0 10px var(--gold));animation:pulse 1.8s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+
+  .layer{
+    position:absolute;left:50%;transform:translateX(-50%);
+    clip-path:polygon(50% 0%,100% 100%,0% 100%);
+    background:linear-gradient(180deg,var(--pine-1),var(--pine-2));
+    border-radius:6px;
+  }
+  .layer.l1{width:56%;height:34%;top:8%;}
+  .layer.l2{width:76%;height:42%;top:30%;}
+  .layer.l3{width:96%;height:52%;top:52%;}
+
+  .trunk{
+    position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+    width:16%;height:9%;background:#7a4a2b;border-radius:4px;z-index:1;
+  }
+
+  /* 树上装饰灯 */
+  .ornament{
+    position:absolute;width:12px;height:12px;border-radius:50%;
+    z-index:5;animation:blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+
+  /* 挂在树上的小彩球 */
+  .ball{position:absolute;width:16px;height:16px;border-radius:50%;z-index:5;
+    box-shadow:inset -3px -3px 5px rgba(0,0,0,.35),0 2px 4px rgba(0,0,0,.4);}
+
+  /* 礼物盒 */
+  .gifts{position:absolute;bottom:-2%;left:50%;transform:translateX(-50%);
+    display:flex;gap:18px;align-items:flex-end;z-index:7;}
+  .gift{position:relative;}
+  .gift .box{border-radius:6px;}
+  .gift .ribbon-v{position:absolute;top:0;bottom:0;left:50%;width:8px;transform:translateX(-50%);background:rgba(255,255,255,.75);}
+  .gift .ribbon-h{position:absolute;left:0;right:0;top:50%;height:8px;transform:translateY(-50%);background:rgba(255,255,255,.75);}
+  .gift.g1 .box{width:54px;height:46px;background:#c0392b;}
+  .gift.g2 .box{width:66px;height:56px;background:#2980b9;}
+  .gift.g3 .box{width:48px;height:40px;background:#8e44ad;}
+
+  .version{
+    position:fixed;right:14px;bottom:12px;z-index:8;
+    font-size:.75rem;opacity:.65;letter-spacing:.08em;
+  }
+  .version b{color:var(--gold);}
+
+  /* 点击迸发的小粒子 */
+  .burst{position:fixed;pointer-events:none;z-index:9;}
+  .burst span{position:absolute;width:6px;height:6px;border-radius:50%;}
+
+  @media (max-width:480px){
+    .tree-wrap{width:80vw;}
+  }
+</style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+  <canvas id="snow"></canvas>
+
+  <main class="scene">
+    <div class="title">
+      <h1>Merry Christmas</h1>
+      <p>愿这个冬天，有灯有雪，有喜欢的人在身边。</p>
+    </div>
+
+    <div class="tree-wrap" id="treeWrap">
+      <div class="star-top">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 2l2.9 6.9L22 9.7l-5.3 4.9L18.2 22 12 18.3 5.8 22l1.5-7.4L2 9.7l7.1-.8z" fill="#ffd76a"/>
+        </svg>
+      </div>
+      <div class="layer l1"></div>
+      <div class="layer l2"></div>
+      <div class="layer l3"></div>
+      <div class="trunk"></div>
+    </div>
+
+    <div class="gifts">
+      <div class="gift g1"><div class="box"></div><div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+      <div class="gift g2"><div class="box"></div><div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+      <div class="gift g3"><div class="box"></div><div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+    </div>
+  </main>
+
+  <div class="version">christmas-tree · <b>v17.6</b></div>
+
+<script>
+  /* ---------- 静态背景星 ---------- */
+  const starsBox = document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('i');
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=(Math.random()*3)+'s';
+    starsBox.appendChild(s);
+  }
+
+  /* ---------- 雪花 Canvas ---------- */
+  const canvas=document.getElementById('snow');
+  const ctx=canvas.getContext('2d');
+  let W,H,flakes=[];
+  function resize(){
+    W=canvas.width=innerWidth;
+    H=canvas.height=innerHeight;
+  }
+  resize();addEventListener('resize',resize);
+
+  const FLAKE_COUNT=Math.floor(innerWidth/12)+40;
+  for(let i=0;i<FLAKE_COUNT;i++){
+    flakes.push(newFlake(true));
+  }
+  function newFlake(init){
+    return {
+      x:Math.random()*W,
+      y:init?Math.random()*H:-10,
+      r:Math.random()*2.4+1,
+      speed:Math.random()*0.8+0.4,
+      drift:Math.random()*1.2-0.6,
+      opacity:Math.random()*0.5+0.3
+    };
+  }
+  function drawSnow(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#eaf2ff';
+    flakes.forEach(f=>{
+      f.y+=f.speed;f.x+=f.drift;
+      if(f.y>H+10){Object.assign(f,newFlake(false));}
+      ctx.globalAlpha=f.opacity;
+      ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    requestAnimationFrame(drawSnow);
+  }
+  drawSnow();
+
+  /* ---------- 树上装饰灯与彩球 ---------- */
+  const wrap=document.getElementById('treeWrap');
+  const lightColors=['#ff5a5a','#ffd76a','#5ad1ff','#7bff9e','#ff9df3'];
+  // 在三层上按三角区域撒灯
+  const layers=[
+    {top:8,height:34,width:56},
+    {top:30,height:42,width:76},
+    {top:52,height:52,width:96}
+  ];
+  layers.forEach((L,idx)=>{
+    const n=6+idx*2;
+    for(let i=0;i<n;i++){
+      const el=document.createElement('div');
+      const isBall=Math.random()<0.25;
+      el.className=isBall?'ball':'ornament';
+      if(!isBall){
+        el.style.background=lightColors[Math.floor(Math.random()*lightColors.length)];
+        el.style.animationDelay=(Math.random()*1.6)+'s';
+      }else{
+        el.style.background=lightColors[Math.floor(Math.random()*lightColors.length)];
+      }
+      // 按层内三角形横向位置，避免出界
+      const relY=Math.random();
+      const halfW=(L.width/2)*(0.25+relY*0.75);
+      const x=50+(Math.random()*2-1)*halfW;
+      const y=L.top+relY*L.height;
+      el.style.left=`calc(${x}% - 6px)`;
+      el.style.top=`${y}%`;
+      wrap.appendChild(el);
+    }
+  });
+
+  /* ---------- 点击迸发小粒子 ---------- */
+  wrap.addEventListener('click',(e)=>{
+    const burst=document.createElement('div');
+    burst.className='burst';
+    burst.style.left=e.clientX+'px';
+    burst.style.top=e.clientY+'px';
+    document.body.appendChild(burst);
+    const colors=['#ffd76a','#ff8fa3','#9be7ff','#7bff9e'];
+    for(let i=0;i<12;i++){
+      const p=document.createElement('span');
+      p.style.background=colors[Math.floor(Math.random()*colors.length)];
+      burst.appendChild(p);
+      const ang=(Math.PI*2*i)/12;
+      const dist=40+Math.random()*30;
+      p.animate([
+        {transform:'translate(0,0) scale(1)',opacity:1},
+        {transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) scale(.2)`,opacity:0}
+      ],{duration:700,easing:'ease-out'});
+    }
+    setTimeout(()=>burst.remove(),750);
+  });
+</script>
+</body>
+</html>
