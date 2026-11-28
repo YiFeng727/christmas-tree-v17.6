@@ -2,8 +2,19 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Christmas Tree · v17.6</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<meta name="format-detection" content="telephone=no,email=no,address=no" />
+<meta name="theme-color" content="#0b1026" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="description" content="一棵会下雪、闪彩灯的圣诞树，Merry Christmas！" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Merry Christmas · 圣诞树 v17.6" />
+<meta property="og:description" content="愿这个冬天，有灯有雪，有喜欢的人在身边。" />
+<meta property="og:url" content="https://yifeng727.github.io/christmas-tree-v17.6/" />
+<title>Merry Christmas · 圣诞树 v17.6</title>
 <style>
   :root{
     --night-1:#0b1026;
@@ -21,6 +32,10 @@
     color:var(--snow);
     overflow:hidden;
     position:relative;
+    max-width:100%;
+    touch-action:manipulation;
+    -webkit-user-select:none;user-select:none;
+    -webkit-tap-highlight-color:transparent;
   }
   /* 远景静态星点 */
   .stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
@@ -34,9 +49,10 @@
 
   .scene{
     position:relative;z-index:2;
-    height:100%;display:flex;flex-direction:column;
+    min-height:100vh;min-height:100dvh;
+    display:flex;flex-direction:column;
     align-items:center;justify-content:flex-end;
-    padding-bottom:4vh;
+    padding-bottom:calc(4vh + env(safe-area-inset-bottom));
   }
 
   .title{
@@ -108,7 +124,12 @@
   .burst span{position:absolute;width:6px;height:6px;border-radius:50%;}
 
   @media (max-width:480px){
-    .tree-wrap{width:80vw;}
+    .tree-wrap{width:82vw;height:52vh;}
+    .title{margin-bottom:1vh;}
+    .gift.g1 .box{width:44px;height:38px;}
+    .gift.g2 .box{width:54px;height:46px;}
+    .gift.g3 .box{width:38px;height:32px;}
+    .gifts{gap:12px;}
   }
 </style>
 </head>
